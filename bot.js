@@ -1,5 +1,19 @@
 const { Client, GatewayIntentBits, Events } = require('discord.js');
+const express = require('express'); // 웹 서버 모듈 추가
 
+// --- 🌐 깨우기용 웹 서버 세팅 ---
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.get('/', (req, res) => {
+    res.send('인스타 봇이 무사히 돌아가고 있습니다!');
+});
+
+app.listen(port, () => {
+    console.log(`웹 서버가 포트 ${port}에서 열렸습니다 (Render 수면 방지용).`);
+});
+
+// --- 🤖 디스코드 봇 세팅 ---
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -21,11 +35,9 @@ client.on('messageCreate', async (message) => {
         const fixedContent = message.content.replace(instaRegex, '$1oginstagram.com');
         
         try {
-            // 1. 해당 채널에 웹훅이 있는지 확인합니다.
             const webhooks = await message.channel.fetchWebhooks();
             let webhook = webhooks.find(wh => wh.token);
 
-            // 2. 웹훅이 없다면 새로 하나 생성합니다.
             if (!webhook) {
                 webhook = await message.channel.createWebhook({
                     name: 'InstaFixer Webhook',
@@ -33,11 +45,7 @@ client.on('messageCreate', async (message) => {
                 });
             }
 
-            // 3. 유저가 보냈던 원본 메시지를 삭제합니다.
             await message.delete();
-
-            // 4. 웹훅을 통해 원본 유저의 이름과 프사를 덮어씌워 메시지를 전송합니다!
-            // 유저가 서버 전용 닉네임을 쓰고 있다면 그것을, 아니면 기본 닉네임을 가져옵니다.
             const displayName = message.member ? message.member.displayName : message.author.displayName;
             
             await webhook.send({
@@ -47,10 +55,10 @@ client.on('messageCreate', async (message) => {
             });
 
         } catch (error) {
-            console.error('메시지 처리 중 오류 발생 (권한 문제 등):', error);
+            console.error('오류 발생:', error);
         }
     }
 });
 
-// '발급받은_토큰_입력' 부분을 본인의 토큰으로 변경하세요.
+// 토큰 환경변수 유지
 client.login(process.env.DISCORD_TOKEN);

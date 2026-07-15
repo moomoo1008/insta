@@ -6,6 +6,7 @@
     "start": "node bot.js"
   },
   "dependencies": {
-    "discord.js": "^14.x.x"
+    "discord.js": "^14.x.x",
+    "express": "^5.2.1"
   }
 }
