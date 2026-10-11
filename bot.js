@@ -29,7 +29,7 @@ client.once(Events.ClientReady, (readyClient) => {
 client.on('messageCreate', async (message) => {
     if (message.author.bot) return;
 
-    const instaRegex = /(https?:\/\/(?:www\.)?)instagram\.com/g;
+    const instaRegex = /(https?:\/\/(?:www\.)?)instagram\.com/;
     
     if (instaRegex.test(message.content)) {
         const fixedContent = message.content.replace(instaRegex, '$1oginstagram.com');
